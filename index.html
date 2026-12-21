@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>无畏契约 · 10人内鬼身份抽签室</title>
   <style>
     :root {
@@ -27,6 +27,8 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
       line-height: 1.5;
       -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
     }
     body {
       background-image:
@@ -56,7 +58,8 @@
     .btn {
       appearance: none; border: 1px solid var(--border); background: var(--bg-panel-2);
       color: var(--text); padding: 10px 16px; border-radius: 6px; font-size: 14px; font-weight: 600;
-      cursor: pointer; transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+      cursor: pointer; touch-action: manipulation;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
     }
     .btn:hover:not(:disabled) { background: #25384b; border-color: rgba(236, 232, 225, 0.35); }
@@ -225,6 +228,60 @@
     .role-mission strong { color: #fff; }
     .card-controls { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
 
+    .role-guide-tabs {
+      display: none; gap: 6px; margin-bottom: 10px;
+    }
+    .role-guide-tab {
+      flex: 1; appearance: none; border: 1px solid var(--border); background: rgba(255, 255, 255, 0.03);
+      color: var(--text-muted); padding: 7px 6px; border-radius: 8px; font-size: 12px; font-weight: 700;
+      cursor: pointer; touch-action: manipulation; text-align: center; transition: all 0.15s ease;
+    }
+    .role-guide-tab.active.t-civilian { border-color: var(--val-blue); background: rgba(56, 189, 248, 0.18); color: var(--val-blue); }
+    .role-guide-tab.active.t-detective { border-color: var(--val-purple); background: rgba(167, 139, 250, 0.22); color: #c4b5fd; }
+    .role-guide-tab.active.t-spy { border-color: var(--val-red); background: rgba(255, 70, 85, 0.22); color: #ff8590; }
+    .role-guide-tab.active.t-daidai { border-color: var(--val-gold); background: rgba(255, 184, 48, 0.20); color: var(--val-gold); }
+    .role-guide-swipe-hint {
+      display: none; text-align: center; font-size: 11px; color: var(--text-muted); margin-top: 6px;
+    }
+    .role-guide-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px;
+    }
+    .role-guide-card {
+      border-radius: 14px; padding: 20px 18px;
+      border: 2px solid var(--border); background: linear-gradient(160deg, #1a2836, #0f1923);
+      position: relative; overflow: hidden; text-align: center;
+      display: flex; flex-direction: column;
+    }
+    .role-guide-card::before {
+      content: ""; position: absolute; inset: 0;
+      background: linear-gradient(125deg, rgba(255,255,255,0.06), transparent 45%); pointer-events: none;
+    }
+    .role-guide-card.role-civilian {
+      border-color: var(--val-blue);
+      background: linear-gradient(160deg, rgba(56, 189, 248, 0.16), #0f1923 65%);
+      box-shadow: 0 0 24px rgba(56, 189, 248, 0.14);
+    }
+    .role-guide-card.role-detective {
+      border-color: var(--val-purple);
+      background: linear-gradient(160deg, rgba(167, 139, 250, 0.20), #0f1923 65%);
+      box-shadow: 0 0 24px rgba(167, 139, 250, 0.18);
+    }
+    .role-guide-card.role-spy {
+      border-color: var(--val-red);
+      background: linear-gradient(160deg, rgba(255, 70, 85, 0.20), #0f1923 65%);
+      box-shadow: 0 0 26px rgba(255, 70, 85, 0.18);
+    }
+    .role-guide-card.role-daidai {
+      border-color: var(--val-gold);
+      background: linear-gradient(160deg, rgba(255, 184, 48, 0.18), #0f1923 65%);
+      box-shadow: 0 0 24px rgba(255, 184, 48, 0.16);
+    }
+    .role-guide-card .role-icon { font-size: 38px; margin-bottom: 6px; }
+    .role-guide-card .role-en { font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 4px; }
+    .role-guide-card .role-name { font-size: 28px; font-weight: 900; letter-spacing: 2px; margin-bottom: 6px; }
+    .role-guide-card .role-quota { font-size: 12px; color: var(--text-muted); }
+    .role-guide-card .role-mission { flex: 1; margin-top: 12px; }
+
     .teams-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
     @media (max-width: 720px) { .teams-grid { grid-template-columns: 1fr; } }
     .team-box { background: #111c27; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
@@ -303,19 +360,105 @@
       display: flex; align-items: center; justify-content: space-between;
       margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border);
     }
-    .rule-table { width: 100%; border-collapse: collapse; font-size: 13px; margin: 10px 0 14px; }
+    .rule-table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .rule-table { width: 100%; border-collapse: collapse; font-size: 13px; margin: 10px 0 14px; min-width: 480px; }
     .rule-table th, .rule-table td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; }
     .rule-table th { background: rgba(255, 255, 255, 0.05); }
 
     .toast {
-      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+      position: fixed; bottom: calc(20px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%);
       background: #1f2f40; border: 1px solid rgba(255, 255, 255, 0.2); color: #fff;
       padding: 10px 18px; border-radius: 999px; font-size: 14px; font-weight: 600;
+      max-width: calc(100vw - 24px); text-align: center;
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45); z-index: 2000;
       opacity: 0; pointer-events: none; transition: opacity 0.2s ease, transform 0.2s ease;
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(-4px); }
     .toast.error { background: #5c1922; border-color: var(--val-red); }
+
+    /* Mobile Responsive Optimization */
+    @media (max-width: 720px) {
+      .role-guide-tabs { display: flex; }
+      .role-guide-swipe-hint { display: block; }
+      .role-guide-grid {
+        display: flex; overflow-x: auto; scroll-snap-type: x mandatory;
+        -webkit-overflow-scrolling: touch; gap: 12px; padding: 2px 2px 8px;
+        scrollbar-width: none;
+      }
+      .role-guide-grid::-webkit-scrollbar { display: none; }
+      .role-guide-card {
+        flex: 0 0 86%; scroll-snap-align: center;
+        padding: 16px 14px;
+      }
+      .role-guide-card .role-icon { font-size: 32px; margin-bottom: 4px; }
+      .role-guide-card .role-name { font-size: 24px; margin-bottom: 4px; }
+      .role-guide-card .role-mission { font-size: 12.5px; padding: 10px 12px; margin-top: 10px; line-height: 1.6; }
+    }
+
+    @media (max-width: 640px) {
+      .container { padding: 12px 12px calc(48px + env(safe-area-inset-bottom)); }
+      .topbar { padding-bottom: 12px; margin-bottom: 14px; gap: 10px; }
+      .brand { gap: 10px; }
+      .brand-mark { width: 34px; height: 34px; font-size: 17px; }
+      .brand-title { font-size: 16px; }
+      .brand-sub { font-size: 11px; line-height: 1.35; }
+      .topbar-actions { width: 100%; justify-content: flex-end; }
+
+      .hero { padding: 4px 0 16px; }
+      .hero h1 { font-size: 22px; margin-bottom: 8px; }
+      .hero p { font-size: 13px; }
+      .role-pill-row { gap: 6px; margin-top: 12px; }
+      .role-pill { font-size: 11.5px; padding: 5px 10px; }
+
+      .panel { padding: 14px 12px; margin-bottom: 14px; border-radius: 10px; }
+      .panel-title { font-size: 15px; margin-bottom: 10px; gap: 6px; }
+      .panel-title .tag { font-size: 11px; }
+
+      input[type="text"], textarea { font-size: 16px; padding: 11px 12px; }
+      .option-card { padding: 10px; }
+      .option-card .opt-title { font-size: 13px; }
+      .option-card .opt-desc { font-size: 11.5px; }
+
+      .room-banner { padding: 14px; margin-bottom: 14px; flex-direction: column; align-items: stretch; gap: 10px; }
+      .room-code-big { font-size: 22px; letter-spacing: 2px; }
+      .meta-badges { gap: 5px; }
+      .badge { font-size: 11px; padding: 3px 7px; }
+      .room-banner-actions { width: 100%; }
+      .room-banner-actions .btn { width: 100%; }
+
+      .host-notice { font-size: 12px; padding: 10px 12px; margin-bottom: 12px; }
+
+      .secret-card { padding: 20px 14px; margin-bottom: 12px; }
+      .role-icon { font-size: 40px; margin-bottom: 6px; }
+      .role-en { font-size: 11px; letter-spacing: 2.5px; }
+      .role-name { font-size: 28px; margin-bottom: 8px; }
+      .role-mission { padding: 10px 12px; font-size: 13px; }
+      .card-controls .btn { width: 100%; max-width: 100% !important; }
+
+      .team-pick { padding: 12px; }
+      .team-pick h3 { font-size: 15px; }
+
+      .player-list { padding: 6px; }
+      .player-row { padding: 8px; gap: 6px; flex-wrap: wrap; }
+      .player-left { flex: 1 1 130px; min-width: 0; gap: 6px; }
+      .player-name { font-size: 13.5px; }
+      .player-right { gap: 5px; flex-wrap: wrap; justify-content: flex-end; }
+      .player-right .btn-sm { padding: 5px 8px; font-size: 11.5px; }
+
+      .vote-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+      .vote-card { padding: 12px 8px; }
+      .vote-card .v-name { font-size: 14px; }
+      .vote-card .v-hint { font-size: 11px; }
+
+      .host-actions { gap: 8px; }
+      .host-console .host-actions > .btn:not(.btn-sm) { width: 100%; }
+      .host-console .host-actions > .host-actions { width: 100%; }
+
+      .modal-backdrop { padding: 10px; }
+      .modal-box { padding: 16px 14px; max-height: 88dvh; }
+      .modal-head h3 { font-size: 15px; }
+      .toast { font-size: 13px; padding: 9px 14px; }
+    }
   </style>
 </head>
 <body>
@@ -496,7 +639,7 @@
           <div class="room-code-big" id="roomCodeText">------</div>
           <div class="meta-badges" id="roomMetaBadges"></div>
         </div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <div class="room-banner-actions" style="display:flex; gap:8px; flex-wrap:wrap;">
           <button class="btn btn-primary" id="copyLinkBtn">📋 复制邀请链接发给朋友</button>
         </div>
       </section>
@@ -509,6 +652,26 @@
         <div style="font-size:32px; margin-bottom:8px;">📡</div>
         <div style="font-size:16px; font-weight:800; margin-bottom:6px;" id="connectingTitle">正在连接房间...</div>
         <div style="font-size:13px; color:var(--text-muted);" id="connectingDesc">正在与房主同步加密房间状态，请稍候（若长时间无响应，请确认房主页面仍处于打开状态）。</div>
+      </section>
+
+      <section class="panel hidden" id="roleGuidePanel">
+        <div class="panel-title" style="margin-bottom:0;">
+          <span>📖 抽牌前必看 · 四大身份玩法解读</span>
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span class="tag">每队固定：2平民 + 1侦探 + 1卧底 + 1呆呆</span>
+            <button class="btn btn-sm" id="toggleRoleGuideBtn">收起解读 ▲</button>
+          </div>
+        </div>
+        <div id="roleGuideBody" style="margin-top:14px;">
+          <div class="role-guide-tabs" id="roleGuideTabs">
+            <button type="button" class="role-guide-tab t-civilian active" data-idx="0">🛡️ 平民</button>
+            <button type="button" class="role-guide-tab t-detective" data-idx="1">🔍 侦探</button>
+            <button type="button" class="role-guide-tab t-spy" data-idx="2">🕵️ 卧底</button>
+            <button type="button" class="role-guide-tab t-daidai" data-idx="3">🤪 呆呆</button>
+          </div>
+          <div class="role-guide-grid" id="roleGuideGrid"></div>
+          <div class="role-guide-swipe-hint">👈 左右滑动卡片，或点击上方标签切换查看 4 大身份</div>
+        </div>
       </section>
 
       <section class="panel hidden" id="joinSeatPanel">
@@ -637,7 +800,7 @@
         <p>
           • <b>触发条件</b>：对局结束时，战绩排在<b>本队前两名</b>才可发动查验技能（没进前二请自觉放弃查验）。<br />
           • <b>查验出卧底怎么办？</b><br />
-            1. <b>严禁截图发屏！</b>查验结果仅私密显示在侦探自己屏幕上，<b>任何卧底或呆呆都可以假装侦探「对跳/悍跳」</b>反咬真侦探，由平民判断信谁！<br />
+            1. <b>严禁截图发屏！</b>查验结果仅私密显示在侦探自己屏幕上，<b>任何卧底或呆呆都可以假装侦探反咬真侦探</b>，由平民判断信谁！<br />
             2. 推荐使用<b>「模糊查验」</b>：查验只告诉侦探目标是「✅ 好人(平民)」还是「⚠️ 可疑(卧底或呆呆)」，不区分卧底和呆呆！这样既给了关键线索，又不会一查定音秒杀卧底，还能和呆呆打出绝妙配合！
         </p>
         <h4 style="color:var(--val-red); margin:10px 0 4px;">🕵️ 卧底（每队 1 人）</h4>
@@ -648,6 +811,7 @@
           • <b>背锅侠版（进阶强烈推荐）</b>：你的唯一目标是<b>让队友在赛后投票把你投成卧底</b>！只要你得票最高，无论对局输赢你都单独大胜！
         </p>
         <h4 style="margin:14px 0 6px;">⚖️ 赛后胜负与惩罚对照表（推荐平衡版）</h4>
+        <div class="rule-table-wrap">
         <table class="rule-table">
           <thead>
             <tr><th>本队对局结果</th><th>赛后投票结果</th><th>胜负判定</th><th>建议惩罚</th></tr>
@@ -659,6 +823,7 @@
             <tr><td>❌ 对局输了</td><td>❌ 没找出卧底</td><td><b>卧底 &amp; 呆呆大胜</b></td><td>平民 &amp; 侦探抽<b>【🔥重罚】</b></td></tr>
           </tbody>
         </table>
+        </div>
       </div>
     </div>
   </div>
@@ -854,6 +1019,7 @@
 
         const type = pkt[0] >> 4;
         if (type === 2) {
+          // CONNACK
           clearTimeout(timer);
           if (pkt[3] === 0) {
             this.connected = true;
@@ -878,6 +1044,7 @@
             rej(new Error('Broker 拒绝连接'));
           }
         } else if (type === 3) {
+          // PUBLISH
           const qos = (pkt[0] >> 1) & 0x03;
           const tLen = (pkt[idx] << 8) | pkt[idx + 1];
           const tStart = idx + 2;
@@ -1021,7 +1188,11 @@
         { name: 'AES-GCM', iv }, aesKey, textEnc.encode(JSON.stringify(dataObj))
       );
       const ephPub = await crypto.subtle.exportKey('jwk', eph.publicKey);
-      return { enc: u8ToB64(new Uint8Array(ct)), iv: u8ToB64(iv), ephPub };
+      return {
+        enc: u8ToB64(new Uint8Array(ct)),
+        iv: u8ToB64(iv),
+        ephPub,
+      };
     } catch (_) {
       return { plain: dataObj };
     }
@@ -1086,8 +1257,8 @@
   let brokerIdx = 0;
   let currentRoomId = null;
   let isHost = false;
-  let hostRoom = null;
-  let publicState = null;
+  let hostRoom = null;        // Full authoritative room state (ONLY in Host's memory/localStorage)
+  let publicState = null;     // Sanitized room state rendered by UI
   let myPlayerId = null;
   let myPlayerToken = null;
   let myPrivChannel = null;
@@ -1098,6 +1269,7 @@
   let privacyMasked = false;
   let isRolling = false;
   let swapSourceId = null;
+  let roleGuideUserPref = null;
   let toastTimer = null;
   const pendingReqs = new Map();
 
@@ -1282,6 +1454,7 @@
         hasDrawn: p.hasDrawn,
         hasFlipped: p.hasFlipped,
         hasVoted: Boolean(room.votes[p.id]),
+        // CRITICAL: Never publish any role before reveal!
         role: isRevealed ? p.role : null,
       })),
       counts: {
@@ -1309,6 +1482,7 @@
     const pub = buildSanitizedPublicState(hostRoom);
     publicState = pub;
 
+    // Sync host's own player secret directly if host plays
     if (myPlayerId) {
       const meP = hostRoom.players.find((p) => p.id === myPlayerId);
       if (meP) {
@@ -1524,6 +1698,7 @@
     }
   }
 
+  // Host-only local actions
   async function hostDealAll() {
     const room = hostRoom;
     if (!room) return;
@@ -1539,8 +1714,8 @@
     if (teamA.length !== 5 || teamB.length !== 5) {
       return showToast(`两队人数不均（进攻方 ${teamA.length} 人 / 防守方 ${teamB.length} 人），需每队恰好 5 人`, true);
     }
-    const deckA = createTeamDeck();
-    const deckB = createTeamDeck();
+    const deckA = createTeamDeck(room.rosterMode);
+    const deckB = createTeamDeck(room.rosterMode);
     teamA.forEach((p, i) => { p.role = deckA[i]; p.hasDrawn = true; p.hasFlipped = p.isBot; });
     teamB.forEach((p, i) => { p.role = deckB[i]; p.hasDrawn = true; p.hasFlipped = p.isBot; });
     room.decks = { A: [], B: [] };
@@ -1620,7 +1795,7 @@
     if (!window.confirm(msg)) return;
 
     room.roundNumber += 1;
-    room.decks = { A: createTeamDeck(), B: createTeamDeck() };
+    room.decks = { A: createTeamDeck(room.rosterMode), B: createTeamDeck(room.rosterMode) };
     room.votes = {};
     room.inspections = {};
     room.winningTeam = null;
@@ -1765,6 +1940,7 @@
       return showToast('投票阶段不能跨队换人，请先亮牌或只调同队顺序', true);
     }
 
+    // Swap order in array
     room.players[idxA] = pB;
     room.players[idxB] = pA;
 
@@ -1776,6 +1952,7 @@
         if (returnRoleToDeckIfNeeded(room, pA)) needRedrawNotice = true;
         if (returnRoleToDeckIfNeeded(room, pB)) needRedrawNotice = true;
       } else if (room.drawMode === 'together' && room.phase === 'playing') {
+        // Swap their team-bound roles too OR keep roles? Swap roles so each team keeps exact 2/1/1/1!
         const tmpRole = pA.role;
         pA.role = pB.role;
         pB.role = tmpRole;
@@ -1784,6 +1961,7 @@
       pA.team = oldTeamB;
       pB.team = oldTeamA;
 
+      // Auto-draw bots if instant mode
       for (const bp of [pA, pB]) {
         if (bp.isBot && room.drawMode === 'instant' && !bp.hasDrawn && bp.team && room.decks[bp.team].length > 0) {
           bp.role = room.decks[bp.team].pop();
@@ -1887,6 +2065,7 @@
 
     if (!isHost && topic === `valspy/${currentRoomId}/public`) {
       publicState = data;
+      // If kicked, clear local seat
       if (myPlayerId && !data.players.some((p) => p.id === myPlayerId)) {
         myPlayerId = null;
         myPlayerToken = null;
@@ -1915,10 +2094,12 @@
   }
 
   function sendPlayerCmd(cmdObj) {
+    // If host is also a player, execute directly in-process!
     if (isHost && hostRoom) {
       return new Promise((resolve, reject) => {
         const p = hostRoom.players.find((x) => x.id === myPlayerId);
         const payload = { ...cmdObj, token: p ? p.token : myPlayerToken };
+        // Direct execution helper
         (async () => {
           const room = hostRoom;
           if (payload.type === 'switch-team') {
@@ -2011,6 +2192,7 @@
       });
     }
 
+    // Remote player -> send over MQTT to Host
     return new Promise((resolve, reject) => {
       if (!mqtt || !mqtt.connected) {
         return reject(new Error('网络正在重连中，请稍等 2 秒再试'));
@@ -2041,12 +2223,12 @@
         key: 'civilian', name: '平 民', en: 'CIVILIAN · 正义阵营', icon: '🛡️',
         badge: '<span class="badge badge-blue">🛡️ 平民</span>',
         goal: '全力配合队友赢下本局比赛，同时仔细观察谁在关键时刻暗中演戏、乱报点或故意送首杀，赛后结合侦探发言投票揪出本队卧底！',
-        tips: '警惕那些“看着在打架但关键局必马枪/必背身/必乱放烟闪”的队友；若出现两个自称侦探的人对跳，要冷静分辨谁在撒谎！',
+        tips: '警惕那些“看着在打架但关键局必马枪/必背身/必乱放烟闪”的队友；若出现两个自称侦探的人互相指认，要冷静分辨谁在撒谎！',
       };
     }
     if (role === 'detective') {
       const modeDesc = inspectMode === 'exact'
-        ? '（精准查验：可看到目标具体身份；严禁截图，小心卧底/呆呆假冒你悍跳！）'
+        ? '（精准查验：可看到目标具体身份；严禁截图，小心卧底或呆呆假装侦探反咬你！）'
         : '（模糊查验：只提示「好人」或「可疑(卧底或呆呆)」，需要你结合局内表现判断！）';
       return {
         key: 'detective', name: '侦 探', en: 'DETECTIVE · 正义阵营', icon: '🔍',
@@ -2088,6 +2270,7 @@
 
     if (!publicState) {
       $('connectingPanel').classList.remove('hidden');
+      $('roleGuidePanel').classList.add('hidden');
       $('joinSeatPanel').classList.add('hidden');
       $('identityPanel').classList.add('hidden');
       $('detectiveInspectPanel').classList.add('hidden');
@@ -2099,10 +2282,13 @@
     }
 
     $('connectingPanel').classList.add('hidden');
+    $('roleGuidePanel').classList.remove('hidden');
     $('rosterPanel').classList.remove('hidden');
 
     const s = publicState;
     const me = myPlayerId ? s.players.find((p) => p.id === myPlayerId) || null : null;
+
+    renderRoleGuide(s, me);
 
     $('roundNumText').textContent = s.roundNumber;
 
@@ -2150,6 +2336,46 @@
     if (isHost) renderHostConsole(s);
 
     renderRoster(s, me);
+  }
+
+  function isRoleGuideOpen(s, me) {
+    if (roleGuideUserPref !== null) return roleGuideUserPref;
+    return (s.phase === 'lobby' || s.phase === 'playing') && (!me || !me.hasFlipped);
+  }
+
+  function renderRoleGuide(s, me) {
+    const open = isRoleGuideOpen(s, me);
+    $('roleGuideBody').classList.toggle('hidden', !open);
+    $('toggleRoleGuideBtn').textContent = open ? '收起解读 ▲' : '展开查看玩法 ▼';
+    if (!open) return;
+
+    const grid = $('roleGuideGrid');
+    const guideKey = `${s.daidaiMode || 'assist'}|${s.inspectMode || 'fuzzy'}`;
+    if (grid.dataset.key === guideKey && grid.children.length === 4) return;
+    grid.dataset.key = guideKey;
+
+    const specs = [
+      { key: 'civilian', quota: '每队 2 人 · 全力赢局 & 投票找卧底' },
+      { key: 'detective', quota: `每队 1 人 · 赛后队内前2可查验1人（${s.inspectMode === 'exact' ? '精准查验' : '模糊查验'}）` },
+      { key: 'spy', quota: '每队 1 人 · 隐藏身份 & 暗中演输对局' },
+      { key: 'daidai', quota: s.daidaiMode === 'scapegoat' ? '每队 1 人 · 被投最高票直接单独大胜' : '每队 1 人 · 辅助卧底 & 替卧底打掩护' },
+    ];
+
+    grid.innerHTML = specs.map((sp) => {
+      const info = getRoleInfo(sp.key, s.daidaiMode, s.inspectMode);
+      return `
+        <div class="role-guide-card role-${info.key}">
+          <div class="role-icon">${info.icon}</div>
+          <div class="role-en">${info.en}</div>
+          <div class="role-name">${info.name}</div>
+          <div class="role-quota">${esc(sp.quota)}</div>
+          <div class="role-mission">
+            <div><strong>🎯 核心任务：</strong>${esc(info.goal)}</div>
+            <div style="margin-top:8px;"><strong>💡 进阶技巧：</strong>${esc(info.tips)}</div>
+          </div>
+        </div>
+      `;
+    }).join('');
   }
 
   function renderJoinPanel(s) {
@@ -2332,7 +2558,7 @@
         return;
       }
       const advice = s.inspectMode === 'exact'
-        ? '严禁截图自证！直接在麦里决定是否公开查验结果，提防卧底或呆呆反手假冒侦探！'
+        ? '严禁截图自证！直接在麦里决定是否公开查验结果，提防卧底或呆呆反手假冒侦探反咬你！'
         : '模糊查验不区分卧底和呆呆！请结合局内表现判断 TA 到底是真卧底还是替卧底背锅的呆呆~';
       body.innerHTML = `
         <div class="inspect-result-box">
@@ -2678,6 +2904,7 @@
     mySecret = { roundNumber: 0, role: null, votedTargetId: null, inspection: null };
     privacyMasked = false;
     swapSourceId = null;
+    roleGuideUserPref = null;
   }
 
   function showHome(pushUrl = true) {
@@ -2700,6 +2927,7 @@
     $('roomView').classList.remove('hidden');
     $('leaveRoomBtn').classList.remove('hidden');
 
+    // Check if we are the host of this room
     const savedHost = createdHostRoom || loadSavedHostRoom(cleanId);
     if (savedHost) {
       isHost = true;
@@ -2707,6 +2935,7 @@
       publicState = buildSanitizedPublicState(hostRoom);
     }
 
+    // Restore player seat if any
     try {
       const seatRaw = localStorage.getItem(`valspy_seat_${cleanId}`);
       if (seatRaw) {
@@ -2716,6 +2945,7 @@
       }
     } catch (_) {}
 
+    // Prepare player private inbox & ECDH keypair
     myPrivChannel = localStorage.getItem(`valspy_privch_${cleanId}`) || randomHex(18);
     localStorage.setItem(`valspy_privch_${cleanId}`, myPrivChannel);
     myKeypair = await getOrCreatePlayerKeypair(cleanId);
@@ -2823,7 +3053,7 @@
         daidaiMode,
         roundNumber: 1,
         phase: drawMode === 'instant' ? 'playing' : 'lobby',
-        decks: { A: createTeamDeck(), B: createTeamDeck() },
+        decks: { A: createTeamDeck(rosterMode), B: createTeamDeck(rosterMode) },
         players: [],
         nextPlayerSeq: 1,
         votes: {},
@@ -2884,6 +3114,43 @@
     $('copyLinkBtn').addEventListener('click', copyRoomLink);
     $('leaveRoomBtn').addEventListener('click', () => showHome(true));
     $('brandHomeBtn').addEventListener('click', () => { if (currentRoomId) showHome(true); });
+    $('toggleRoleGuideBtn').addEventListener('click', () => {
+      if (!publicState) return;
+      const me = myPlayerId ? publicState.players.find((p) => p.id === myPlayerId) || null : null;
+      roleGuideUserPref = !isRoleGuideOpen(publicState, me);
+      renderRoom();
+    });
+
+    $('roleGuideTabs').addEventListener('click', (e) => {
+      const btn = e.target.closest('.role-guide-tab');
+      if (!btn) return;
+      const idx = parseInt(btn.dataset.idx, 10);
+      const grid = $('roleGuideGrid');
+      const card = grid && grid.children[idx];
+      if (card) {
+        card.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      }
+      document.querySelectorAll('#roleGuideTabs .role-guide-tab').forEach((t, i) => t.classList.toggle('active', i === idx));
+    });
+
+    let rgScrollRaf = 0;
+    $('roleGuideGrid').addEventListener('scroll', () => {
+      if (rgScrollRaf) return;
+      rgScrollRaf = requestAnimationFrame(() => {
+        rgScrollRaf = 0;
+        const grid = $('roleGuideGrid');
+        if (!grid || !grid.children.length) return;
+        const center = grid.scrollLeft + grid.clientWidth / 2;
+        let bestIdx = 0;
+        let bestDist = Infinity;
+        Array.from(grid.children).forEach((el, i) => {
+          const mid = el.offsetLeft + el.offsetWidth / 2;
+          const d = Math.abs(mid - center);
+          if (d < bestDist) { bestDist = d; bestIdx = i; }
+        });
+        document.querySelectorAll('#roleGuideTabs .role-guide-tab').forEach((t, i) => t.classList.toggle('active', i === bestIdx));
+      });
+    }, { passive: true });
 
     $('pickTeamA').addEventListener('click', () => {
       if (publicState && publicState.counts.teamA >= 5) return;
