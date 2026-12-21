@@ -325,7 +325,7 @@
         <div class="brand-mark">V</div>
         <div>
           <div class="brand-title">无畏契约 · 内鬼身份抽签室</div>
-          <div class="brand-sub">10人自定义 · 平民 / 侦探 / 卧底 / 呆呆 · 端到端加密防偷看</div>
+          <div class="brand-sub">10人自定义 · 每队 2平民 + 1侦探 + 1卧底 + 1呆呆 · 端到端加密防偷看</div>
         </div>
       </div>
       <div class="topbar-actions">
@@ -340,10 +340,10 @@
         <h1>10人内鬼自定义 <span>防偷看在线抽签</span></h1>
         <p>房主创建房间后，把专属链接发到群里，10名玩家直接用手机或电脑点开就能抽取秘密身份！身份采用端到端加密单独下发给本人，绝不泄露给队友，赛后支持匿名投票找卧底、一键亮牌判定胜负和同步抽惩罚！</p>
         <div class="role-pill-row">
-          <span class="role-pill civ">🛡️ 平民：全力赢局 &amp; 揪出卧底</span>
-          <span class="role-pill det">🔍 侦探（新增）：进队内前2可私密查验1人</span>
-          <span class="role-pill spy">🕵️ 卧底：隐藏身份 &amp; 演输对局</span>
-          <span class="role-pill dai">🤪 呆呆：辅助卧底 / 替卧底背锅</span>
+          <span class="role-pill civ">🛡️ 平民 ×2 / 队：全力赢局 &amp; 揪出卧底</span>
+          <span class="role-pill det">🔍 侦探 ×1 / 队：赛后战绩队内前2可私密查验1人</span>
+          <span class="role-pill spy">🕵️ 卧底 ×1 / 队：隐藏身份 &amp; 演输对局</span>
+          <span class="role-pill dai">🤪 呆呆 ×1 / 队：辅助卧底 / 替卧底背锅</span>
         </div>
       </section>
 
@@ -414,34 +414,18 @@
             </div>
           </div>
 
-          <div class="field">
-            <label>每队 5 人身份配置</label>
-            <div class="radio-grid">
-              <label class="option-card active" data-group="rosterMode">
-                <input type="radio" name="rosterMode" value="with_detective" checked />
-                <div class="opt-title">🔍 4身份进阶版（推荐）</div>
-                <div class="opt-desc">每队 2平民 + 1侦探 + 1卧底 + 1呆呆</div>
-              </label>
-              <label class="option-card" data-group="rosterMode">
-                <input type="radio" name="rosterMode" value="classic_3" />
-                <div class="opt-title">🛡️ 3身份经典版</div>
-                <div class="opt-desc">每队 3平民 + 1卧底 + 1呆呆</div>
-              </label>
-            </div>
-          </div>
-
           <div class="field" id="inspectModeField">
-            <label>侦探查验结果模式（赛后队内前2名可用）</label>
+            <label>侦探查验结果模式（对局结束后，队内战绩前2名可用）</label>
             <div class="radio-grid">
               <label class="option-card active" data-group="inspectMode">
                 <input type="radio" name="inspectMode" value="fuzzy" checked />
                 <div class="opt-title">模糊查验（推荐 · 最平衡）</div>
-                <div class="opt-desc">只提示「好人」或「可疑(卧底/呆呆)」，不直接揭穿谁是卧底还是呆呆</div>
+                <div class="opt-desc">只提示「好人」或「可疑(卧底或呆呆)」，不直接揭穿是卧底还是呆呆</div>
               </label>
               <label class="option-card" data-group="inspectMode">
                 <input type="radio" name="inspectMode" value="exact" />
-                <div class="opt-title">精准查验（悍跳对决版）</div>
-                <div class="opt-desc">直接显示真实身份；禁止截图，鼓励卧底/呆呆大胆假冒侦探对跳！</div>
+                <div class="opt-title">精准查验（直接看真实身份）</div>
+                <div class="opt-desc">直接显示具体身份；严禁截图，卧底和呆呆可以假装侦探互相甩锅</div>
               </label>
             </div>
           </div>
@@ -495,7 +479,7 @@
           <div class="divider"></div>
           <div style="font-size:13px; color:var(--text-muted); line-height:1.85;">
             <strong style="color:var(--text);">🛡️ 为什么绝对防偷看？</strong><br />
-            1. 每队使用浏览器加密随机源预洗 <code>2平民 + 1侦探 + 1卧底 + 1呆呆</code>（或经典 3 平民版）。<br />
+            1. 每队固定使用浏览器加密随机源预洗 <code>2平民 + 1侦探 + 1卧底 + 1呆呆</code>。<br />
             2. 每位玩家生成独立的 <b>ECDH P-256</b> 密钥对，身份经 <b>AES-GCM 端到端加密</b>后单独发给本人。<br />
             3. 在房主点「全员亮牌」前，全网抓包也只能看到密文，队友绝对看不到你的身份。<br />
             4. 身份卡支持一键「隐私遮罩」，网吧连坐或开直播也不怕被瞟到！
@@ -645,9 +629,9 @@
       </div>
       <div style="font-size:13px; line-height:1.75; color:var(--text);">
         <p style="margin-bottom:10px;">
-          每队 5 人配置：<b>进阶版（2平民 + 1侦探 + 1卧底 + 1呆呆）</b>或经典版（3平民 + 1卧底 + 1呆呆）。对局过程中所有人<b>严禁截图或共享屏幕自证</b>，全靠操作和麦里发言博弈！
+          每队 5 人固定配置：<b>2名平民 + 1名侦探 + 1名卧底 + 1名呆呆</b>。对局过程中所有人<b>严禁截图或共享屏幕自证</b>，全靠操作和麦里发言博弈！
         </p>
-        <h4 style="color:var(--val-blue); margin:10px 0 4px;">🛡️ 平民（每队 2~3 人）</h4>
+        <h4 style="color:var(--val-blue); margin:10px 0 4px;">🛡️ 平民（每队 2 人）</h4>
         <p>努力赢下无畏契约对局，同时观察队友有没有“关键局空枪、乱报假点、技能坑队友、莫名单走送首杀”等内鬼行为，结合侦探发言赛后投票揪出卧底。</p>
         <h4 style="color:var(--val-purple); margin:10px 0 4px;">🔍 侦探（每队 1 人 · 属于好人阵营）</h4>
         <p>
@@ -1152,10 +1136,7 @@
   // =========================================================================
   // 5. HOST ENGINE (Authoritative Room Logic — Runs in Host Browser)
   // =========================================================================
-  function createTeamDeck(rosterMode = 'with_detective') {
-    if (rosterMode === 'classic_3') {
-      return shuffle(['civilian', 'civilian', 'civilian', 'spy', 'daidai']);
-    }
+  function createTeamDeck() {
     return shuffle(['civilian', 'civilian', 'detective', 'spy', 'daidai']);
   }
 
@@ -1287,7 +1268,7 @@
       phase: room.phase,
       teamMode: room.teamMode,
       drawMode: room.drawMode,
-      rosterMode: room.rosterMode || 'classic_3',
+      rosterMode: 'with_detective',
       inspectMode: room.inspectMode || 'fuzzy',
       rulePreset: room.rulePreset,
       daidaiMode: room.daidaiMode,
@@ -1558,8 +1539,8 @@
     if (teamA.length !== 5 || teamB.length !== 5) {
       return showToast(`两队人数不均（进攻方 ${teamA.length} 人 / 防守方 ${teamB.length} 人），需每队恰好 5 人`, true);
     }
-    const deckA = createTeamDeck(room.rosterMode);
-    const deckB = createTeamDeck(room.rosterMode);
+    const deckA = createTeamDeck();
+    const deckB = createTeamDeck();
     teamA.forEach((p, i) => { p.role = deckA[i]; p.hasDrawn = true; p.hasFlipped = p.isBot; });
     teamB.forEach((p, i) => { p.role = deckB[i]; p.hasDrawn = true; p.hasFlipped = p.isBot; });
     room.decks = { A: [], B: [] };
@@ -1639,7 +1620,7 @@
     if (!window.confirm(msg)) return;
 
     room.roundNumber += 1;
-    room.decks = { A: createTeamDeck(room.rosterMode), B: createTeamDeck(room.rosterMode) };
+    room.decks = { A: createTeamDeck(), B: createTeamDeck() };
     room.votes = {};
     room.inspections = {};
     room.winningTeam = null;
@@ -2139,7 +2120,7 @@
       connBadge,
       phaseMap[s.phase] || '',
       `<span class="badge">${s.teamMode === 'random' ? '全员随机分队' : '自选阵营'} · ${s.drawMode === 'instant' ? '进房即抽' : '满员统发'}</span>`,
-      `<span class="badge">${s.rosterMode === 'with_detective' ? ('4身份含侦探·' + (s.inspectMode === 'exact' ? '精准查' : '模糊查')) : '3身份经典版'}</span>`,
+      `<span class="badge">2平民+1侦探+1卧底+1呆呆 · ${s.inspectMode === 'exact' ? '精准查' : '模糊查'}</span>`,
       `<span class="badge">${s.rulePreset === 'balanced' ? '规则：平衡版' : '规则：经典原版'}</span>`,
       `<span class="badge">${s.daidaiMode === 'scapegoat' ? '呆呆：背锅侠版' : '呆呆：辅助卧底版'}</span>`,
       isHost ? '<span class="badge badge-gold">👑 你是房主</span>' : '',
@@ -2224,7 +2205,7 @@
           <div class="role-en">TOP SECRET · CLASSIFIED</div>
           <div class="role-name" style="font-size:26px;">绝密身份待揭晓</div>
           <p style="font-size:13px; color:var(--text-muted); margin-top:6px;">
-            确认周围没有人偷看你的屏幕后，点击下方按钮抽取身份！<br/>每队严格保证 ${s.rosterMode === 'with_detective' ? '2平民 + 1侦探 + 1卧底 + 1呆呆' : '3平民 + 1卧底 + 1呆呆'}。
+            确认周围没有人偷看你的屏幕后，点击下方按钮抽取身份！<br/>每队固定：2平民 + 1侦探 + 1卧底 + 1呆呆。
           </p>
         </div>
         <div class="card-controls">
@@ -2303,9 +2284,7 @@
     const cardBox = $('drawCardBox');
     const fakeSeq = [
       { icon: '🛡️', name: '平 民', en: 'SCANNING...', color: 'var(--val-blue)' },
-      ...(publicState && publicState.rosterMode === 'with_detective'
-        ? [{ icon: '🔍', name: '侦 探', en: 'SCANNING...', color: 'var(--val-purple)' }]
-        : []),
+      { icon: '🔍', name: '侦 探', en: 'SCANNING...', color: 'var(--val-purple)' },
       { icon: '🕵️', name: '卧 底', en: 'SCANNING...', color: 'var(--val-red)' },
       { icon: '🤪', name: '呆 呆', en: 'SCANNING...', color: 'var(--val-gold)' },
     ];
@@ -2353,7 +2332,7 @@
         return;
       }
       const advice = s.inspectMode === 'exact'
-        ? '严禁截图自证！直接在麦里决定是否公开查验结果，提防卧底或呆呆反手悍跳假冒侦探！'
+        ? '严禁截图自证！直接在麦里决定是否公开查验结果，提防卧底或呆呆反手假冒侦探！'
         : '模糊查验不区分卧底和呆呆！请结合局内表现判断 TA 到底是真卧底还是替卧底背锅的呆呆~';
       body.innerHTML = `
         <div class="inspect-result-box">
@@ -2827,7 +2806,7 @@
       const hostTeam = teamMode === 'random'
         ? null
         : (document.querySelector('input[name="hostTeam"]:checked')?.value === 'B' ? 'B' : 'A');
-      const rosterMode = document.querySelector('input[name="rosterMode"]:checked')?.value || 'with_detective';
+      const rosterMode = 'with_detective';
       const inspectMode = document.querySelector('input[name="inspectMode"]:checked')?.value || 'fuzzy';
       const rulePreset = document.querySelector('input[name="rulePreset"]:checked')?.value || 'balanced';
       const daidaiMode = document.querySelector('input[name="daidaiMode"]:checked')?.value || 'assist';
@@ -2844,7 +2823,7 @@
         daidaiMode,
         roundNumber: 1,
         phase: drawMode === 'instant' ? 'playing' : 'lobby',
-        decks: { A: createTeamDeck(rosterMode), B: createTeamDeck(rosterMode) },
+        decks: { A: createTeamDeck(), B: createTeamDeck() },
         players: [],
         nextPlayerSeq: 1,
         votes: {},
@@ -2896,11 +2875,9 @@
 
   function syncHomeFieldVisibility() {
     const teamMode = document.querySelector('input[name="teamMode"]:checked')?.value || 'choose';
-    const rosterMode = document.querySelector('input[name="rosterMode"]:checked')?.value || 'with_detective';
     const hostPlays = $('hostPlaysCheck').checked;
     $('hostTeamField').classList.toggle('hidden', !hostPlays || teamMode === 'random');
     $('drawModeField').classList.toggle('hidden', teamMode === 'random');
-    $('inspectModeField').classList.toggle('hidden', rosterMode !== 'with_detective');
   }
 
   function initRoomEvents() {
